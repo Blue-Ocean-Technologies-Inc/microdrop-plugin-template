@@ -8,9 +8,11 @@ name = "[[ ui_group_name ]]"
 label = "[[ ui_group_label ]]"
 plugins = [[ ui_plugins | tojson ]]
 enabled_key = "plugin_group_enabled.[[ ui_group_name ]]"
+[% if backend_plugins %]
 
 [[ "[[" ]]groups[[ "]]" ]]
 name = "[[ backend_group_name ]]"
 label = "[[ backend_group_label ]]"
 plugins = [[ backend_plugins | tojson ]]
 enabled_key = "plugin_group_enabled.[[ backend_group_name ]]"
+[% endif %]

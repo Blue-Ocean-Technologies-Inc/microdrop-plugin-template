@@ -211,25 +211,36 @@ def test_multiple_entry_points_raises(tmp_path):
         extract_answers(tmp_path)
 
 
-def test_manifest_missing_backend_group_raises(tmp_path):
+def test_manifest_missing_backend_group_yields_empty_backend_plugins(tmp_path):
+    """A frontend-only plugin's manifest has no `_backend` group; extraction
+    should not raise, and `backend_plugins` should come back empty rather than
+    `backend_group_name`/`backend_group_label` being fabricated."""
     entry_points_toml = textwrap.dedent("""\
         [project.entry-points."microdrop.plugins"]
-        heater = "heater_controller"
+        gamepad = "gamepad_controls"
     """)
-    (tmp_path / "pyproject.toml").write_text(_valid_pyproject(entry_points_toml))
+    (tmp_path / "pyproject.toml").write_text(
+        _valid_pyproject(entry_points_toml).replace(
+            'packages = ["heater_controller", "heater_controls_ui", "heater_protocol_controls"]',
+            'packages = ["gamepad_controls"]',
+        )
+    )
     (tmp_path / "microdrop_plugin.toml").write_text(
         textwrap.dedent("""
         schema_version = 1
-        name = "heater"
-        label = "Heater"
-        packages = ["heater_controller", "heater_controls_ui"]
+        name = "gamepad"
+        label = "Gamepad"
+        packages = ["gamepad_controls"]
         [[groups]]
-        name = "heater_ui"
-        label = "Heater UI"
-        plugins = ["heater_controls_ui.plugin:HeaterControlsUiPlugin"]
-        enabled_key = "plugin_group_enabled.heater_ui"
+        name = "gamepad_ui"
+        label = "Gamepad UI"
+        plugins = ["gamepad_controls.plugin:GamepadControlsPlugin"]
+        enabled_key = "plugin_group_enabled.gamepad_ui"
     """)
     )
 
-    with pytest.raises(ExtractError, match="_backend"):
-        extract_answers(tmp_path)
+    answers = extract_answers(tmp_path)
+    assert answers["ui_group_name"] == "gamepad_ui"
+    assert answers["backend_plugins"] == []
+    assert "backend_group_name" not in answers
+    assert "backend_group_label" not in answers

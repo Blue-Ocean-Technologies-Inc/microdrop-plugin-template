@@ -46,6 +46,7 @@ ignore_imports =
     ** -> microdrop_application.helpers
     ** -> microdrop_application.dialogs.**
     # --- seeded debt: existing violations, may only shrink ---
+[% if backend_plugins %]
 
 [importlinter:contract:plugin-layers]
 name = UI and protocol-controls sit above the backend and stay independent
@@ -55,3 +56,4 @@ layers =
     [[ packages[0] ]]
 ignore_imports =
     # --- seeded debt: existing violations, may only shrink ---
+[% endif %]

@@ -64,7 +64,8 @@ backend_group_name:
   help: Name of the backend plugin group (also its enabled_key suffix), e.g. heater_backend
 backend_plugins:
   type: yaml
-  help: Envisage plugin paths of the backend group
+  default: []
+  help: Envisage plugin paths of the backend group, e.g. ["heater_controller.plugin:HeaterControllerPlugin"]; leave empty for a frontend-only plugin (no backend group is rendered)
 run_dependencies:
   type: yaml
   default: {}

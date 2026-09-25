@@ -91,7 +91,8 @@ def _group_ending_with(groups, suffix):
 
 def _read_manifest(repo_path):
     """Return device_name, device_label, and the ui/backend group names+labels+plugins
-    from microdrop_plugin.toml."""
+    from microdrop_plugin.toml. The backend group is optional — a frontend-only
+    plugin's manifest has no group ending in `_backend`."""
     data = tomllib.loads((repo_path / "microdrop_plugin.toml").read_text())
 
     groups = data.get("groups")
@@ -99,18 +100,23 @@ def _read_manifest(repo_path):
         raise ExtractError("microdrop_plugin.toml: no [[groups]] entries found")
 
     ui_group = _group_ending_with(groups, "_ui")
-    backend_group = _group_ending_with(groups, "_backend")
+    backend_group = next((g for g in groups if g["name"].endswith("_backend")), None)
 
-    return {
+    answers = {
         "device_name": data["name"],
         "device_label": data["label"],
         "ui_group_name": ui_group["name"],
         "ui_group_label": ui_group["label"],
         "ui_plugins": ui_group["plugins"],
-        "backend_group_name": backend_group["name"],
-        "backend_group_label": backend_group["label"],
-        "backend_plugins": backend_group["plugins"],
+        "backend_plugins": [],
     }
+
+    if backend_group is not None:
+        answers["backend_group_name"] = backend_group["name"]
+        answers["backend_group_label"] = backend_group["label"]
+        answers["backend_plugins"] = backend_group["plugins"]
+
+    return answers
 
 
 def _read_large_file_exclude(repo_path):

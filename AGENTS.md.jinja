@@ -7,6 +7,7 @@ here. This file covers what is specific to this plugin.
 
 ## Packages
 
+[% if backend_plugins %]
 - `[[ packages[0] ]]` — backend: `PeripheralDeviceControllerBase` subclass,
   serial proxy, `on_<topic>_request` handlers, `consts.py` with the topics
   and `ACTOR_TOPIC_DICT`.
@@ -17,6 +18,15 @@ here. This file covers what is specific to this plugin.
 UI and protocol-controls may import the backend's `consts` and data models;
 they never import each other (enforced by `.importlinter`). From Microdrop
 plugins only `consts` modules are imported.
+[% else %]
+[% for p in packages %]
+- `[[ p ]]`
+[% endfor %]
+
+This plugin is frontend-only (no backend group). Packages never import each
+other directly (enforced by `.importlinter`); from Microdrop plugins only
+`consts` modules are imported.
+[% endif %]
 
 ## Environment and tests
 
