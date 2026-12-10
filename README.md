@@ -79,6 +79,12 @@ run from inside the plugin repo.
   `consts` module (the only cross-plugin-safe import) from its internals, and
   that's only possible from inside the workspace where Microdrop's `src` is
   installed editable.
+- `publish.yml` and `unit-tests.yml` are stored as `*.yml.jinja` so GitHub
+  does not run them on the template repo itself (there is no package to
+  publish and no `.importlinter` to lint); they contain no template tags and
+  render verbatim. The template's own CI is
+  `.github/workflows/template-tests.yml` (excluded from renders): actionlint
+  over every shipped workflow, then `tests/` with copier installed.
 - The template is tooling-only today; scaffolding for brand-new plugins
   (rather than retrofitting existing ones) may be added later.
 
