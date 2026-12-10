@@ -7,22 +7,41 @@ here. This file covers what is specific to this plugin.
 
 ## Packages
 
-- `[[ packages[0] ]]` — backend: `PeripheralDeviceControllerBase` subclass,
+[# packages[0] is the backend, packages[1] the UI, packages[2] the
+   protocol-tree column(s); any further package is another sibling above the
+   backend (see the plugin-layers contract in .importlinter). #]
+[% for package in packages %]
+[% if loop.index == 1 %]
+- `[[ package ]]` — backend: `PeripheralDeviceControllerBase` subclass,
   serial proxy, `on_<topic>_request` handlers, `consts.py` with the topics
   and `ACTOR_TOPIC_DICT`.
-- `[[ packages[1] ]]` — dock pane, status-bar icon, `BaseMessageHandler`
+[% elif loop.index == 2 %]
+- `[[ package ]]` — dock pane, status-bar icon, `BaseMessageHandler`
   subclass with `_on_<topic>_triggered` handlers.
-[% if packages | length > 2 %]
-- `[[ packages[2] ]]` — protocol-tree column(s).
-
-UI and protocol-controls may import the backend's `consts` and data models;
-they never import each other (enforced by `.importlinter`). From Microdrop
-plugins only `consts` modules are imported.
+[% elif loop.index == 3 %]
+- `[[ package ]]` — protocol-tree column(s).
 [% else %]
+- `[[ package ]]` — sibling above the backend.
+[% endif %]
+[% endfor %]
+[% if packages | length == 2 %]
 
 The UI may import the backend's `consts` and data models; the backend never
 imports the UI (enforced by `.importlinter`). From Microdrop plugins only
 `consts` modules are imported.
+[% elif packages | length == 3 %]
+
+UI and protocol-controls may import the backend's `consts` and data models;
+they never import each other (enforced by `.importlinter`). From Microdrop
+plugins only `consts` modules are imported.
+[% elif packages | length > 3 %]
+
+Every package above the backend may import the backend's `consts` and data
+models; they never import each other (enforced by `.importlinter`). From
+Microdrop plugins only `consts` modules are imported.
+[% else %]
+
+From Microdrop plugins only `consts` modules are imported.
 [% endif %]
 
 ## Environment and tests
