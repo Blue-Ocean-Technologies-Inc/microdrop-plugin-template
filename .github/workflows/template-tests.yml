@@ -1,0 +1,47 @@
+name: Template tests
+
+# The template repo's own CI (excluded from renders in copier.yml). The
+# plugin-only workflows ship as `*.yml.jinja`, so GitHub does not run them
+# here; this one lints every workflow the template ships and runs tests/
+# with copier installed, so the render tests actually render.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the render tests copy from git HEAD
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # pre-commit-hooks matches the insert-license rev pinned in
+      # .pre-commit-config.yaml.jinja, so the header tests run, not skip.
+      - name: Install copier + test dependencies
+        run: >
+          pip install copier pytest pyyaml
+          "git+https://github.com/Lucas-C/pre-commit-hooks@v1.5.5"
+
+      - name: Lint the shipped workflows (actionlint)
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color .github/workflows/*.yml .github/workflows/*.yml.jinja
+
+      - name: Run the template tests
+        run: python -m pytest tests -q -rs
