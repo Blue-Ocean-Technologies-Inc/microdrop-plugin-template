@@ -12,11 +12,18 @@ here. This file covers what is specific to this plugin.
   and `ACTOR_TOPIC_DICT`.
 - `[[ packages[1] ]]` — dock pane, status-bar icon, `BaseMessageHandler`
   subclass with `_on_<topic>_triggered` handlers.
+[% if packages | length > 2 %]
 - `[[ packages[2] ]]` — protocol-tree column(s).
 
 UI and protocol-controls may import the backend's `consts` and data models;
 they never import each other (enforced by `.importlinter`). From Microdrop
 plugins only `consts` modules are imported.
+[% else %]
+
+The UI may import the backend's `consts` and data models; the backend never
+imports the UI (enforced by `.importlinter`). From Microdrop plugins only
+`consts` modules are imported.
+[% endif %]
 
 ## Environment and tests
 
