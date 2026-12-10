@@ -26,7 +26,16 @@ repos:
     hooks:
       - id: insert-license
         files: \.py$
-        args: [--license-filepath, .copyright-header.txt, --comment-style, "#"]
+        # --allow-past-years ignores the years when looking for an existing
+        # header, so a file stamped with another year range keeps its header
+        # instead of getting a second one stacked on top. ruff's CPY001
+        # regex is stricter (one year or a year range only).
+        args:
+          - --license-filepath
+          - .copyright-header.txt
+          - --comment-style
+          - "#"
+          - --allow-past-years
   - repo: https://github.com/Blue-Ocean-Technologies-Inc/microdrop-dev-hooks
     rev: [[ microdrop_dev_hooks_rev ]]
     hooks:

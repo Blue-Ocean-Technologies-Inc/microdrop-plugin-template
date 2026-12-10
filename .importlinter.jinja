@@ -46,12 +46,20 @@ ignore_imports =
     ** -> microdrop_application.helpers
     ** -> microdrop_application.dialogs.**
     # --- seeded debt: existing violations, may only shrink ---
+[# packages[0] is the backend; every other package is an independent
+   sibling layered above it. A single-package plugin has nothing to layer. #]
+[% if packages | length > 1 %]
 
 [importlinter:contract:plugin-layers]
+[% if packages | length > 2 %]
 name = UI and protocol-controls sit above the backend and stay independent
+[% else %]
+name = UI sits above the backend
+[% endif %]
 type = layers
 layers =
-    [[ packages[1] ]] | [[ packages[2] ]]
+    [[ packages[1:] | join(" | ") ]]
     [[ packages[0] ]]
 ignore_imports =
     # --- seeded debt: existing violations, may only shrink ---
+[% endif %]
