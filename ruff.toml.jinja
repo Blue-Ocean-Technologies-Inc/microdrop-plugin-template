@@ -16,9 +16,10 @@ explicit-preview-rules = true
 
 [lint.flake8-copyright]
 # The authoritative header text lives in AGENTS.md; this regex pins the
-# owner but accepts any year or year range, so there is no annual churn. It
-# matches what insert-license (--allow-past-years) treats as an existing
-# header.
+# owner but accepts any single year or year range, so there is no annual
+# churn. insert-license (--allow-past-years) is looser still (it also takes
+# year lists such as `2024, 2025`), so every header this regex accepts is one
+# insert-license leaves alone, not the other way round.
 notice-rgx = '\(C\) Copyright \d{4}(-\d{4})? Blue Ocean Technologies, Inc\., Toronto, ON'
 # Empty files (bare __init__.py) need no notice.
 min-file-size = 1

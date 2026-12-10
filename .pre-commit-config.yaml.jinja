@@ -29,7 +29,7 @@ repos:
         # --allow-past-years ignores the years when looking for an existing
         # header, so a file stamped with another year range keeps its header
         # instead of getting a second one stacked on top. ruff's CPY001
-        # regex accepts the same headers.
+        # regex is stricter (one year or a year range only).
         args:
           - --license-filepath
           - .copyright-header.txt
