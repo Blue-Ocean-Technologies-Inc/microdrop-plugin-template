@@ -40,8 +40,8 @@ jobs:
 
       - name: Lint the shipped workflows (actionlint)
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color .github/workflows/*.yml .github/workflows/*.yml.jinja
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP"
+          "$RUNNER_TEMP/actionlint" -color .github/workflows/*.yml .github/workflows/*.yml.jinja
 
       - name: Run the template tests
         run: python -m pytest tests -q -rs
